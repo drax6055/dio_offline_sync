@@ -15,6 +15,7 @@ extension OfflineDioExtension on Dio {
     required OfflineStorage storage,
     SyncStrategy syncStrategy = SyncStrategy.auto,
     RetryPolicy? retryPolicy,
+    NetworkChecker? networkChecker,
   }) {
     // Prevent duplicate initialization
     if (interceptors.any((element) => element is OfflineInterceptor)) {
@@ -22,11 +23,11 @@ extension OfflineDioExtension on Dio {
     }
 
     final policy = retryPolicy ?? RetryPolicy.exponential();
-    final networkChecker = NetworkChecker();
+    final checker = networkChecker ?? NetworkChecker();
 
     final interceptor = OfflineInterceptor(
       storage: storage,
-      networkChecker: networkChecker,
+      networkChecker: checker,
     );
 
     // Initialize Sync Manager
@@ -36,7 +37,7 @@ extension OfflineDioExtension on Dio {
       dio: this,
       storage: storage,
       retryPolicy: policy,
-      networkChecker: networkChecker,
+      networkChecker: checker,
       syncStrategy: syncStrategy,
     );
 
